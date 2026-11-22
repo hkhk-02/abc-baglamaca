@@ -4493,9 +4493,13 @@
         const defaultPool = isSmallScreen ? 16 : 60;
         const want = poolSize ? (isSmallScreen ? Math.min(poolSize, 20) : poolSize) : defaultPool;
         const iterations = 220 + size * 70;
-        const obsCount = (opts.withObstacles && size >= 3 && (size * size - 1 >= pairs * MIN_PATH_CELLS))
-          ? (size >= 7 ? 2 : 1)
+        const maxSafeObs = Math.max(0, size * size - pairs * MIN_PATH_CELLS);
+        const rawObsCount = (opts.withObstacles && size >= 3 && maxSafeObs >= 1)
+          ? (typeof opts.obstacleCount === 'number' && opts.obstacleCount > 0
+              ? opts.obstacleCount
+              : (size >= 7 ? 2 : 1))
           : 0;
+        const obsCount = Math.min(rawObsCount, maxSafeObs);
         const candidates = [];
         let guard = 0;
         const maxGuard = want * 14;
@@ -6502,6 +6506,21 @@
       return 1000 + ((y * 372 + m * 31 + d + gradeIdx * 19 + levelIdx * 7) % 9000);
     }
 
+    function getGoldFinalObstacleCount(gi) {
+      const req = requiredForLevel(gi);
+      const curProg = tourSolvedCount(gi, levelIdx);
+      if (curProg < req - 1) return 0;
+      if (isGoldMasterMode()) {
+        if (gi === 0) return 1;        // Bronz Usta: 1 engel
+        if (gi <= 2) return 2;         // Gümüş & Altın Usta: 2 engel
+        if (gi <= 4) return 3;         // Elmas & Büyük Üstat: 3 engel
+        return 4;                      // Efsanevi Deha: 4 engel
+      }
+      // Klasik Tur'da yalnızca Uzman (gradeIdx === 5) kademesinin final sorusunda 1 engel
+      if (gi === 5) return 1;
+      return 0;
+    }
+
     function newPuzzle(customSeedCode) {
       // Turnuva dışı bir soru açılırsa (seviye/mod değişimi) turnuva modundan güvenle çık
       if (tournamentMode && typeof stopTournamentMode === 'function') stopTournamentMode();
@@ -6512,11 +6531,15 @@
       const usePairs = eduActive ? Math.min(v.pairs, 6) : v.pairs;
       const p = percentileFor(gradeIdx, levelIdx, solved);
       const seedCode = customSeedCode || (dailyMode ? dailySeedCode() : null);
+      const goldFinalObs = (!eduActive && !rushMode && !dailyMode) ? getGoldFinalObstacleCount(gradeIdx) : 0;
+      const useObs = obstacleMode || (goldFinalObs > 0);
+      const wantedObsCount = goldFinalObs > 0 ? Math.max(goldFinalObs, obstacleMode ? (useSize >= 7 ? 2 : 1) : 0) : 0;
       const puzzle = generatePuzzle(useSize, usePairs, p, seedCode ? null : pendingFloor, 90, {
         seedCode,
         gi: gradeIdx,
         li: levelIdx,
-        withObstacles: obstacleMode
+        withObstacles: useObs,
+        obstacleCount: wantedObsCount
       });
       pendingFloor = null;
       if (!puzzle) {
@@ -6625,8 +6648,12 @@
         noteEl.textContent = dailyMode
           ? `📅 Günün Sorusu (#${currentSeedCode}) · 💡 2 ipucu`
           : (goldTourActive
-              ? `👑 Altın Taç: ⏱️ ≤${targetSec}sn · 💡 İpucusuz · ${curProg}/${req}`
-              : `🎯 Sonraki seviye için: ${curProg}/${req} bulmaca`);
+              ? (obstacles.length > 0 && !obstacleMode
+                  ? `🧱 Usta Final Sorusu (${obstacles.length} Engel) · 👑 ≤${targetSec}sn · 💡 İpucusuz`
+                  : `👑 Altın Taç: ⏱️ ≤${targetSec}sn · 💡 İpucusuz · ${curProg}/${req}`)
+              : (obstacles.length > 0 && !obstacleMode
+                  ? `🧱 Uzman Final Sorusu (${obstacles.length} Engel) · 🎯 ${curProg}/${req}`
+                  : `🎯 Sonraki seviye için: ${curProg}/${req} bulmaca`));
       }
     }
 

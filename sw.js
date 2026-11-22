@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'abc-baglamaca-v94';
+﻿const CACHE_NAME = 'abc-baglamaca-v95';
 const APP_SHELL = [
   './',
   './index.html',
