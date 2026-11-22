@@ -3469,7 +3469,7 @@
             <div class="memory-actions-row">
               <button type="button" class="mem-mini-btn" id="btnMemoryReady" title="Ezberlediysen beklemeden hemen gizle ve +15 bonus puan kazan!">🙈 Hazırım, Hemen Gizle! (+15p)</button>
               <button type="button" class="mem-mini-btn peek" id="btnMemoryPeek" title="Unuttuğun harflere 1.5 saniyeliğine fener tut!">🔦 Fenerle Göz At (2)</button>
-              <button type="button" class="mem-mini-btn" id="btnMemoryColorHint" style="background:#00897b;border-color:#00897b;" title="Küçük yaş grubu için gizli harflerin etrafında hafif renk halkası gösterir">🌈 Renk İpucu: Açık</button>
+              <button type="button" class="mem-mini-btn" id="btnMemoryColorHint" style="display:none;background:#00897b;border-color:#00897b;" title="Küçük yaş grubu için gizli harflerin etrafında hafif renk halkası gösterir">🌈 Renk İpucu: Kapalı</button>
             </div>
           </div>
           <div class="memory-progress-track" id="memoryProgressTrack">
@@ -4682,7 +4682,7 @@
     let memoryCountdown = 0;
     let memoryTotalSec = 5;
     let memoryPeeksLeft = 2;
-    let memoryColorHint = true;
+    let memoryColorHint = false;
     let memoryPeekTimeout = null;
     let tempRevealedLetter = null;
     let tempRevealTimeout = null;
@@ -5360,16 +5360,16 @@
         return {
           tierName: `🌱 ${gLabel} · Yarı-Hafıza (Başlangıç Uçları Açık)`,
           halfHide: true,
-          defaultColorHint: true,
+          defaultColorHint: false,
           peeks: 3,
           seconds: Math.min(12, Math.max(8, letters.length * 2 + 2))
         };
       }
       if (gi === 1) {
         return {
-          tierName: `⭐ ${gLabel} · Renk Halkalı Hafıza`,
+          tierName: `⭐ ${gLabel} · Hafıza Modu`,
           halfHide: false,
-          defaultColorHint: true,
+          defaultColorHint: false,
           peeks: 3,
           seconds: Math.min(11, Math.max(7, letters.length * 2 + 1))
         };
@@ -6383,8 +6383,7 @@
       const memCfg = getMemoryGradeConfig(gradeIdx);
 
       if (btnColor) {
-        btnColor.textContent = memoryColorHint ? '🌈 Renk İpucu: Açık' : '🌈 Renk İpucu: Kapalı';
-        btnColor.style.opacity = memoryColorHint ? '1' : '0.68';
+        btnColor.style.display = 'none';
       }
       if (btnPeek) {
         btnPeek.textContent = `🔦 Fenerle Göz At (${memoryPeeksLeft})`;
@@ -6420,7 +6419,7 @@
       const memCfg = getMemoryGradeConfig(gradeIdx);
       memoryHidden = false;
       memoryPeeksLeft = autoSurpriseMemoryActive ? Math.max(3, memCfg.peeks) : memCfg.peeks;
-      memoryColorHint = autoSurpriseMemoryActive ? true : memCfg.defaultColorHint;
+      memoryColorHint = false;
       memoryTotalSec = customSeconds || (autoSurpriseMemoryActive ? Math.max(8, memCfg.seconds) : memCfg.seconds);
       memoryCountdown = memoryTotalSec;
       updateSymbolTexts();
@@ -6801,7 +6800,7 @@
           const { x, y } = nodeXY(r, c);
           const symText = getSymbol(letter, false, epIdx);
           const autoNeutralByLevel = (levelIdx === 1 || levelIdx === 3 || levelIdx === 4);
-          const neutralEdu = eduMode && (!!appData.eduNeutralColor || autoNeutralByLevel);
+          const neutralEdu = eduMode && (!!appData.eduNeutralColor || autoNeutralByLevel || (memoryMode && memoryHidden));
           const badgeStroke = neutralEdu ? '#3949ab' : PATH_COLORS[letter];
 
           const circleR = cellGap * (eduMode ? 0.43 : 0.35);
@@ -6820,13 +6819,24 @@
               rx: Math.min(9, pillH * 0.36),
               stroke: badgeStroke
             }));
-          } else if (patternMode || (memoryMode && memoryHidden && memoryColorHint)) {
+          } else if (memoryMode && memoryHidden) {
+            letterGroup.appendChild(svgEl('circle', {
+              class: 'letter-badge',
+              cx: x, cy: y,
+              r: cellGap * 0.34,
+              fill: '#3949ab',
+              'fill-opacity': '0.14',
+              stroke: '#3949ab',
+              'stroke-width': '2.2',
+              'stroke-opacity': '0.85'
+            }));
+          } else if (patternMode) {
             letterGroup.appendChild(svgEl('circle', {
               class: 'letter-badge',
               cx: x, cy: y,
               r: cellGap * 0.34,
               fill: PATH_COLORS[letter],
-              'fill-opacity': (memoryMode && memoryHidden && memoryColorHint) ? '0.28' : '0.20',
+              'fill-opacity': '0.20',
               stroke: PATH_COLORS[letter],
               'stroke-width': '2.2',
               'stroke-opacity': '0.9'
