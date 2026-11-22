@@ -4675,6 +4675,8 @@
     let rushSolved = 0;
     let rushInterval = null;
     let memoryMode = false;
+    let userManualMemoryMode = false;
+    let autoSurpriseMemoryActive = false;
     let memoryHidden = false;
     let memoryTimer = null;
     let memoryCountdown = 0;
@@ -6417,9 +6419,9 @@
       }
       const memCfg = getMemoryGradeConfig(gradeIdx);
       memoryHidden = false;
-      memoryPeeksLeft = memCfg.peeks;
-      memoryColorHint = memCfg.defaultColorHint;
-      memoryTotalSec = customSeconds || memCfg.seconds;
+      memoryPeeksLeft = autoSurpriseMemoryActive ? Math.max(3, memCfg.peeks) : memCfg.peeks;
+      memoryColorHint = autoSurpriseMemoryActive ? true : memCfg.defaultColorHint;
+      memoryTotalSec = customSeconds || (autoSurpriseMemoryActive ? Math.max(8, memCfg.seconds) : memCfg.seconds);
       memoryCountdown = memoryTotalSec;
       updateSymbolTexts();
       render();
@@ -6506,6 +6508,15 @@
       return 1000 + ((y * 372 + m * 31 + d + gradeIdx * 19 + levelIdx * 7) % 9000);
     }
 
+    function isSurpriseMemoryStage(gi, li) {
+      if (isEduThemeActive() || rushMode || dailyMode || tournamentMode) return false;
+      // Klasik Uzman (gi===5) ve Altın Usta Turu'nun tüm kademelerinde Seviye 4 (li===3), 2. soru (curProg===1)
+      const inTargetTier = isGoldMasterMode() || (gi === 5);
+      if (!inTargetTier || li !== 3) return false;
+      const curProg = tourSolvedCount(gi, li);
+      return curProg === 1;
+    }
+
     function getGoldFinalObstacleCount(gi) {
       const req = requiredForLevel(gi);
       const curProg = tourSolvedCount(gi, levelIdx);
@@ -6531,7 +6542,22 @@
       const usePairs = eduActive ? Math.min(v.pairs, 6) : v.pairs;
       const p = percentileFor(gradeIdx, levelIdx, solved);
       const seedCode = customSeedCode || (dailyMode ? dailySeedCode() : null);
-      const goldFinalObs = (!eduActive && !rushMode && !dailyMode) ? getGoldFinalObstacleCount(gradeIdx) : 0;
+      const surpriseMem = isSurpriseMemoryStage(gradeIdx, levelIdx);
+      if (surpriseMem) {
+        autoSurpriseMemoryActive = true;
+        memoryMode = true;
+      } else {
+        autoSurpriseMemoryActive = false;
+        memoryMode = !!userManualMemoryMode;
+        if (!memoryMode) {
+          clearInterval(memoryTimer);
+          clearTimeout(memoryPeekTimeout);
+          memoryHidden = false;
+          tempRevealedLetter = null;
+          updateMemoryBannerUI();
+        }
+      }
+      const goldFinalObs = (!eduActive && !rushMode && !dailyMode && !autoSurpriseMemoryActive) ? getGoldFinalObstacleCount(gradeIdx) : 0;
       const useObs = obstacleMode || (goldFinalObs > 0);
       const wantedObsCount = goldFinalObs > 0 ? Math.max(goldFinalObs, obstacleMode ? (useSize >= 7 ? 2 : 1) : 0) : 0;
       const puzzle = generatePuzzle(useSize, usePairs, p, seedCode ? null : pendingFloor, 90, {
@@ -7302,6 +7328,14 @@
     }
 
     function beginAtClient(clientX, clientY) {
+      if (memoryMode && !memoryHidden) {
+        isDrawing = false;
+        if (noteEl) {
+          noteEl.className = 'note teach';
+          noteEl.textContent = `🧠 Önce harfleri ezberle (${memoryCountdown} sn) veya "🙈 Hazırım" butonuna tıkla!`;
+        }
+        return false;
+      }
       lastSvgPt = clientToSvg(clientX, clientY);
       const pos = nodeAt(clientX, clientY, 0.92);
       if (!pos) {
@@ -7906,7 +7940,9 @@
 
     btnMemory.addEventListener('click', () => {
       playClick();
-      memoryMode = !memoryMode;
+      userManualMemoryMode = !memoryMode;
+      autoSurpriseMemoryActive = false;
+      memoryMode = userManualMemoryMode;
       btnMemory.classList.toggle('active', memoryMode);
       resizeBoard();
       if (memoryMode) {
