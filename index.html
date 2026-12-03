@@ -397,8 +397,8 @@
        - İstenildiğinde "⛶ Tam Ekran" ile açılır, "↙️ Tam Ekrandan Çık" ile çıkılır.
        ========================================================================= */
     .main-fs-toggle-btn {
-      border: 2px solid rgba(255,255,255,0.88);
-      background: rgba(255,255,255,0.18);
+      border: 2px solid #fff;
+      background: linear-gradient(135deg, rgba(255,255,255,0.28), rgba(144,202,249,0.32));
       color: #fff;
       font-weight: 900;
       font-size: 0.72rem;
@@ -408,6 +408,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      box-shadow: 0 2px 10px rgba(144, 202, 249, 0.42);
       transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
       white-space: nowrap;
       touch-action: manipulation;
@@ -2964,6 +2965,7 @@
         border-width: 3px;
       }
       #singleBoardSection .rush-banner,
+      #singleBoardSection .stage-timer-banner,
       #singleBoardSection .memory-banner {
         grid-column: 2;
         grid-row: 4;
@@ -3360,7 +3362,7 @@
       border-color: #66bb6a;
     }
 
-    /* Yatay Telefon (max-height: 520px) + Sade Tam Ekran Odak Modu */
+    /* Yatay Telefon (max-height: 520px) + Sade Tam Ekran Odak Modu (Tahta Tam Ortada ve Büyük) */
     @media (orientation: landscape) and (max-height: 520px) {
       body.main-fullscreen-mode {
         padding: 0 6px 4px !important;
@@ -3380,50 +3382,54 @@
       }
       body.main-fullscreen-mode #singleBoardSection {
         display: grid !important;
-        grid-template-columns: auto minmax(220px, 1fr) !important;
+        grid-template-columns: minmax(112px, 148px) 1fr minmax(112px, 148px) !important;
         grid-auto-rows: auto !important;
         align-content: center !important;
         align-items: center !important;
-        gap: 6px 14px !important;
+        gap: 6px 10px !important;
         width: 100% !important;
-        max-width: 760px !important;
+        max-width: 100% !important;
         height: 100% !important;
         padding: 2px 4px !important;
       }
-      body.main-fullscreen-mode #singleBoardSection .board-wrap {
+      body.main-fullscreen-mode #singleBoardSection .actions {
         grid-column: 1 !important;
-        grid-row: 1 / span 8 !important;
+        grid-row: 1 / span 6 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        align-self: center !important;
+      }
+      body.main-fullscreen-mode #singleBoardSection .actions .btn {
+        width: 100% !important;
+        padding: 8px 6px !important;
+        font-size: 0.72rem !important;
+      }
+      body.main-fullscreen-mode #singleBoardSection .board-wrap {
+        grid-column: 2 !important;
+        grid-row: 1 / span 6 !important;
         margin: 0 !important;
         align-self: center !important;
         justify-self: center !important;
       }
       body.main-fullscreen-mode .board-frame {
-        width: min(calc(100dvh - 54px), 48vw) !important;
+        width: min(calc(100dvh - 52px), 52vw) !important;
         padding: 4px !important;
       }
-      body.main-fullscreen-mode #singleBoardSection .status,
       body.main-fullscreen-mode #singleBoardSection .note,
-      body.main-fullscreen-mode #singleBoardSection .actions,
       body.main-fullscreen-mode #singleBoardSection .memory-banner,
       body.main-fullscreen-mode #singleBoardSection .stage-timer-banner,
       body.main-fullscreen-mode #singleBoardSection .rush-banner,
       body.main-fullscreen-mode #singleBoardSection .tourney-banner,
       body.main-fullscreen-mode #singleBoardSection .mascot-bar {
-        grid-column: 2 !important;
+        grid-column: 3 !important;
         grid-row: auto !important;
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
-      }
-      body.main-fullscreen-mode #singleBoardSection .actions {
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 6px !important;
-        align-self: center !important;
-      }
-      body.main-fullscreen-mode #singleBoardSection .actions .btn {
-        padding: 7px 6px !important;
-        font-size: 0.72rem !important;
       }
     }
 
@@ -3568,6 +3574,15 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .toast-actions {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .t-btn.same-lvl {
+      background: linear-gradient(135deg, #00897b, #00695c);
+      color: #fff;
+      border-color: #00796b;
+    }
   </style>
 </head>
 <body>
@@ -3579,18 +3594,18 @@
           <div class="hero-title-row">
             <h1>ABC BAĞLAMACA</h1>
             <div class="hero-mini-icons">
-              <button class="icon-btn" id="btnSound" title="Efekt Seslerini Aç/Kapat">🔊</button>
-              <button class="icon-btn" id="btnMusic" title="Seviye Fon Müziğini Aç/Kapat">🎵</button>
-              <button class="icon-btn" id="btnTheme" title="Gece / Gündüz Renk Teması">🌙</button>
-              <button class="icon-btn" id="btnPattern" title="Renk Körlüğü / Çizgi Deseni Modu">🎨</button>
-              <button class="icon-btn" id="btnSymbolTheme" title="Sembol Temasını Değiştir (Harf / Hayvan / Meyve / Uzay / Sayı)">🔤</button>
+              <button class="icon-btn" id="btnSound" aria-label="Efekt Seslerini Aç veya Kapat" title="Efekt Seslerini Aç/Kapat">🔊</button>
+              <button class="icon-btn" id="btnMusic" aria-label="Fon Müziği Ayarlarını Aç" title="Seviye Fon Müziğini Aç/Kapat">🎵</button>
+              <button class="icon-btn" id="btnTheme" aria-label="Gece veya Gündüz Temasını Değiştir" title="Gece / Gündüz Renk Teması">🌙</button>
+              <button class="icon-btn" id="btnPattern" aria-label="Renk Körlüğü ve Desen Modunu Aç veya Kapat" title="Renk Körlüğü / Çizgi Deseni Modu">🎨</button>
+              <button class="icon-btn" id="btnSymbolTheme" aria-label="Sembol Temasını Değiştir" title="Sembol Temasını Değiştir (Harf / Hayvan / Meyve / Uzay / Sayı)">🔤</button>
             </div>
           </div>
           <div class="sub">Zekâ ve Akıl Oyunları · Uzamsal Algı</div>
         </div>
       </div>
       <div class="hero-btns">
-        <button type="button" class="main-fs-toggle-btn" id="btnMainFullscreen" title="ABC Bağlamaca Ana Sayfasında Tam Ekran Modunu Aç / Kapat">⛶ Tam Ekran</button>
+        <button type="button" class="main-fs-toggle-btn" id="btnMainFullscreen" aria-label="Tam Ekran Odak Modunu Aç veya Kapat" title="ABC Bağlamaca Ana Sayfasında Tam Ekran Modunu Aç / Kapat">⛶ Tam Ekran</button>
         <button class="low-reach-toggle-pill" id="btnProfile" title="Küresel Haftalık Lig Sıralamasını (Leaderboard) ve Kaşif Profilini Aç">🏆 Zeki Kaşif</button>
       </div>
     </header>
@@ -4179,6 +4194,7 @@
     <p id="toastMsg"></p>
     <div class="toast-actions">
       <button class="t-btn ghost" id="toastClose" hidden>Kapat</button>
+      <button class="t-btn same-lvl" id="toastSameLevel" hidden>🔄 Aynı Seviye</button>
       <button class="t-btn" id="toastNext" hidden>Yeni Soru →</button>
     </div>
   </div>
@@ -4998,6 +5014,8 @@
     let stageTimerTotal = 0;
     let stageTimerExtensions = 0;
     let stageTimeExpiredLocked = false;
+    let stageTimerWaitingFirstTouch = false;
+    let lastDailyGoalToastMsg = '';
     let streakCount = 0;
     let puzzleStartTime = Date.now();
     let undoOrClearUsed = false;
@@ -5552,7 +5570,10 @@
       const store = getActiveProgressStore();
       return ((store.progress && store.progress[k]) || 0);
     }
-    function requiredForLevel(gi) { return gi <= 2 ? 2 : 3; }
+    function requiredForLevel(gi) {
+      if (isGoldMasterMode()) return 4;
+      return gi <= 2 ? 2 : 3;
+    }
     function tourSolvedCount(gi, li) {
       const k = levelKey(gi, li);
       if (isGoldMasterMode()) {
@@ -5642,6 +5663,24 @@
       const stageSpeedBonus = (stageTimerActive && stageTimerExtensions === 0) ? 25 : 0;
       const gainedPts = (stageTimerActive && stageTimerExtensions > 0) ? 0 : (baseGainedPts + stageSpeedBonus);
       if (typeof stopStageTimer === 'function') stopStageTimer(false);
+      // Günlük 3 Bulmaca Hedefi (+50 Bonus Puan, layout'u hiç değiştirmeden)
+      lastDailyGoalToastMsg = '';
+      try {
+        const nowD = new Date();
+        const todayStr = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
+        if (!appData.dailyGoal || appData.dailyGoal.date !== todayStr) {
+          appData.dailyGoal = { date: todayStr, count: 0, claimed: false };
+        }
+        appData.dailyGoal.count = (appData.dailyGoal.count || 0) + 1;
+        if (appData.dailyGoal.count >= 3 && !appData.dailyGoal.claimed) {
+          appData.dailyGoal.claimed = true;
+          appData.score = (appData.score || 0) + 50;
+          appData.weeklyLeagueScore = (appData.weeklyLeagueScore || 0) + 50;
+          lastDailyGoalToastMsg = ' · 🎯 Günlük 3/3 Hedef Tamamlandı (+50p)!';
+        } else if (appData.dailyGoal.count < 3) {
+          lastDailyGoalToastMsg = ` · 🎯 Günlük Hedef: ${appData.dailyGoal.count}/3`;
+        }
+      } catch (_) {}
       if (typeof ensureLeagueWeekSync === 'function') ensureLeagueWeekSync();
       appData.score = (appData.score || 0) + gainedPts;
       appData.weeklyLeagueScore = (appData.weeklyLeagueScore || 0) + gainedPts;
@@ -6777,17 +6816,18 @@
     }
 
     function getStageTimerSeconds(boardSize) {
-      if (boardSize <= 3) return 15;
-      if (boardSize === 4) return 25;
-      if (boardSize === 5) return 40;
-      if (boardSize === 6) return 55;
-      if (boardSize === 7) return 75;
-      return 95;
+      let sec = 95;
+      if (boardSize <= 3) sec = 15;
+      else if (boardSize === 4) sec = 25;
+      else if (boardSize === 5) sec = 40;
+      else if (boardSize === 6) sec = 55;
+      else if (boardSize === 7) sec = 75;
+      return isGoldMasterMode() ? Math.min(60, sec) : sec;
     }
 
     function isStageTimerPaused() {
       if (document.hidden) return true;
-      if (puzzleSolved || stageTimeExpiredLocked) return true;
+      if (puzzleSolved || stageTimeExpiredLocked || stageTimerWaitingFirstTouch) return true;
       const musicPop = document.getElementById('musicPopover');
       if (musicPop && musicPop.classList.contains('show')) return true;
       const menuDrop = document.getElementById('modeMenuDropdown');
@@ -6824,7 +6864,11 @@
       banner.classList.toggle('urgent', urgent);
       if (clockEl) clockEl.textContent = `⏱️ ${stageTimerLeft} sn`;
       if (labelEl) {
-        if (stageTimerExtensions === 0) {
+        if (stageTimerWaitingFirstTouch) {
+          labelEl.textContent = isGoldMasterMode()
+            ? '👑 Usta Süreli Etap · İlk dokunuşta başlar!'
+            : '⏱️ Süreli Etap · İlk dokunuşta başlar!';
+        } else if (stageTimerExtensions === 0) {
           labelEl.textContent = isGoldMasterMode()
             ? '👑 Usta Süreli Etap · İlk sürede ⚡ +25p!'
             : '⏱️ Süreli Etap · İlk sürede ⚡ +25p!';
@@ -6857,25 +6901,26 @@
       const btnRes = document.getElementById('btnStageRestart');
       if (!ov) return;
 
-      const goldDemote = isGoldMasterMode() && stageTimerExtensions >= 2;
-      if (goldDemote) {
-        const targetLvlNum = Math.max(1, levelIdx);
+      const goldResetLevel = isGoldMasterMode() && stageTimerExtensions >= 2;
+      if (goldResetLevel) {
+        const curLvlNum = levelIdx + 1;
         if (titleEl) titleEl.textContent = '👑 Usta Turu · Süre Doldu!';
-        if (msgEl) msgEl.textContent = `2 kez +10 sn ek süre tamamlandı. Altın Usta Turu kuralı gereği Seviye ${targetLvlNum}'e inip güçlenerek tekrar dene!`;
+        if (msgEl) msgEl.textContent = `Ek süre hakların (+15 sn ve +10 sn) tamamlandı! Altın Usta Turu kuralı gereği Seviye ${curLvlNum} baştan (0/4) başlayacak.`;
         if (btnExt) {
-          btnExt.textContent = `⬇️ Seviye ${targetLvlNum}'e Geç ve Devam Et`;
-          btnExt.dataset.mode = 'demote';
+          btnExt.textContent = `🔄 Seviye ${curLvlNum}'i Baştan Başlat (0/4)`;
+          btnExt.dataset.mode = 'reset_level';
         }
         if (btnRes) btnRes.style.display = 'none';
       } else {
+        const nextExtSec = stageTimerExtensions === 0 ? 15 : 10;
         if (titleEl) titleEl.textContent = '⏱️ Süre Doldu!';
         if (msgEl) {
           msgEl.textContent = isGoldMasterMode()
-            ? `Çizdiğin yollar silinmedi! Kaldığın yerden +10 saniye ek süreyle devam edebilirsin. (Kalan ek süre hakkı: ${2 - stageTimerExtensions}/2)`
-            : 'Çizdiğin yollar silinmedi! Kaldığın yerden +10 saniye ek süreyle devam edebilirsin. (Ek süre alındığında bu sorudan puan verilmez.)';
+            ? `Çizdiğin yollar silinmedi! Kaldığın yerden +${nextExtSec} saniye ek süreyle devam edebilirsin. (Kalan ek süre hakkı: ${2 - stageTimerExtensions}/2)`
+            : `Çizdiğin yollar silinmedi! Kaldığın yerden +${nextExtSec} saniye ek süreyle devam edebilirsin. (Ek süre alındığında bu sorudan puan verilmez.)`;
         }
         if (btnExt) {
-          btnExt.textContent = '⏱️ +10 sn Ek Süre Al ve Devam Et';
+          btnExt.textContent = `⏱️ +${nextExtSec} sn Ek Süre Al ve Devam Et`;
           btnExt.dataset.mode = 'extend';
         }
         if (btnRes) btnRes.style.display = 'block';
@@ -6887,6 +6932,7 @@
       clearInterval(stageTimerInterval);
       stageTimerActive = true;
       stageTimeExpiredLocked = false;
+      stageTimerWaitingFirstTouch = !isExtension;
       stageTimerTotal = seconds;
       stageTimerLeft = seconds;
       if (!isExtension) stageTimerExtensions = 0;
@@ -6917,16 +6963,18 @@
           playClick();
           const ov = document.getElementById('stageTimeoutOverlay');
           if (ov) ov.classList.remove('show');
-          if (btnExt.dataset.mode === 'demote') {
+          if (btnExt.dataset.mode === 'reset_level') {
             stopStageTimer(true);
-            levelIdx = Math.max(0, levelIdx - 1);
-            saveCurrentThemePosition();
+            if (!appData.goldTourProgress) appData.goldTourProgress = {};
+            appData.goldTourProgress[levelKey(gradeIdx, levelIdx)] = 0;
             saveAppData();
             buildLevelButtons();
+            updateStatus();
             newPuzzle();
           } else {
+            const extSec = stageTimerExtensions === 0 ? 15 : 10;
             stageTimerExtensions++;
-            startStageTimer(10, true);
+            startStageTimer(extSec, true);
           }
         });
       }
@@ -7289,8 +7337,10 @@
         endpoints[letter].forEach(([r, c], epIdx) => {
           const { x, y } = nodeXY(r, c);
           const symText = getSymbol(letter, false, epIdx);
+          const activeEduThemeObj = getActiveSymbolTheme();
+          const isMathAlwaysNeutral = !!(activeEduThemeObj && activeEduThemeObj.isMath);
           const autoNeutralByLevel = (levelIdx === 1 || levelIdx === 3 || levelIdx === 4);
-          const neutralEdu = eduMode && (!!appData.eduNeutralColor || autoNeutralByLevel || (memoryMode && memoryHidden));
+          const neutralEdu = eduMode && (isMathAlwaysNeutral || !!appData.eduNeutralColor || autoNeutralByLevel || (memoryMode && memoryHidden));
           const badgeStroke = neutralEdu ? '#3949ab' : PATH_COLORS[letter];
 
           const circleR = cellGap * (eduMode ? 0.43 : 0.35);
@@ -7832,6 +7882,10 @@
         isDrawing = false;
         return false;
       }
+      if (stageTimerActive && stageTimerWaitingFirstTouch) {
+        stageTimerWaitingFirstTouch = false;
+        updateStageTimerUI();
+      }
       if (memoryMode && !memoryHidden) {
         isDrawing = false;
         if (noteEl) {
@@ -8050,6 +8104,8 @@
       toastMsg.textContent = msg;
       toastNext.hidden = !opts.showNext;
       toastClose.hidden = !opts.showNext;
+      const toastSameBtn = document.getElementById('toastSameLevel');
+      if (toastSameBtn) toastSameBtn.hidden = !opts.showSameLevel;
       overlay.classList.add('show');
       if (!opts.showNext) setTimeout(hideToast, opts.duration || 2600);
     }
@@ -8110,6 +8166,9 @@
 
       let levelUpMsg = '';
       let toastIconChar = '🎉';
+      let showSameLevelChoice = false;
+      window._replaySameTarget = null;
+      const wasCompletedBeforeWin = (!rushMode && !tournamentMode && tourSolvedCount(prevGrade, prevLevel) >= requiredForLevel(prevGrade));
 
       if (tournamentMode) {
         puzzleSolved = true;
@@ -8282,10 +8341,16 @@
         ? (stageTimerExtensions === 0 ? ' · ⚡ İlk sürede +25 Hız Bonusu!' : ' · ⏱️ Ek süreyle tamamlandı')
         : '';
 
+      if (wasCompletedBeforeWin && !rushMode && !tournamentMode) {
+        showSameLevelChoice = true;
+        window._replaySameTarget = { gi: prevGrade, li: prevLevel };
+        toastNext.textContent = 'Sonraki Seviye →';
+      }
+
       showToast('success', toastIconChar, title,
-        `${prevGradeLabel} · Seviye ${prevLevelNum} · ${elapsedSec} sn${streakLine}${stageBonusLine} · ` +
+        `${prevGradeLabel} · Seviye ${prevLevelNum} · ${elapsedSec} sn${streakLine}${stageBonusLine}${lastDailyGoalToastMsg} · ` +
         levelUpMsg + badgeLine,
-        { showNext: true, stars: earnedStars });
+        { showNext: true, showSameLevel: showSameLevelChoice, stars: earnedStars });
     }
 
     /* Buton İşlevleri */
@@ -8361,6 +8426,23 @@
       }
       newPuzzle();
     });
+    const toastSameLevel = document.getElementById('toastSameLevel');
+    if (toastSameLevel) {
+      toastSameLevel.addEventListener('click', () => {
+        playClick();
+        const t = window._replaySameTarget;
+        if (t && typeof t.gi === 'number' && typeof t.li === 'number') {
+          gradeIdx = t.gi;
+          levelIdx = t.li;
+          saveCurrentThemePosition();
+          buildGradeButtons();
+          buildLevelButtons();
+          updateStatus();
+        }
+        hideToast();
+        newPuzzle();
+      });
+    }
     toastClose.addEventListener('click', hideToast);
     overlay.addEventListener('click', hideToast);
 
@@ -9072,7 +9154,7 @@
       tourneyCloud.status = 'loading';
       try {
         const key = tourneyCloudKey(dateKey);
-        const res = await fetch(`${CLOUD_KV_BASE}/GetValue/${CLOUD_KV_APP_KEY}/${key}`, { cache: 'no-store' });
+        const res = await fetchWithTimeout(`${CLOUD_KV_BASE}/GetValue/${CLOUD_KV_APP_KEY}/${key}`, { cache: 'no-store' }, 4000);
         let obj = null;
         if (res.ok) obj = decodeCloudPayload(await res.text());
         if (!obj || typeof obj !== 'object' || !obj.p) obj = { d: dateKey, p: {} };
@@ -9094,7 +9176,7 @@
             ((obj.p[b].s || 0) - (obj.p[a].s || 0)) || ((obj.p[a].t || 0) - (obj.p[b].t || 0)));
           ids.slice(50).forEach(id => { delete obj.p[id]; });
           const encoded = encodeCloudPayload(obj);
-          if (encoded) await fetch(`${CLOUD_KV_BASE}/UpdateValue/${CLOUD_KV_APP_KEY}/${key}/${encoded}`, { method: 'POST' });
+          if (encoded) await fetchWithTimeout(`${CLOUD_KV_BASE}/UpdateValue/${CLOUD_KV_APP_KEY}/${key}/${encoded}`, { method: 'POST' }, 4000);
         }
         tourneyCloud = { date: dateKey, list: sanitizeTourneyEntries(obj), status: 'ok', fetchedAt: Date.now() };
       } catch (_) {
@@ -12773,7 +12855,7 @@
       try {
         playPathComplete();
         const wkKey = 'abc_lb_' + (appData.leagueWeek || '2026-W45').replace(/[^a-zA-Z0-9_]/g, '_');
-        const getRes = await fetch(`${CLOUD_KV_BASE}/GetValue/${CLOUD_KV_APP_KEY}/${wkKey}`, { cache: 'no-store' });
+        const getRes = await fetchWithTimeout(`${CLOUD_KV_BASE}/GetValue/${CLOUD_KV_APP_KEY}/${wkKey}`, { cache: 'no-store' }, 4000);
         let cloudObj = null;
         if (getRes.ok) {
           cloudObj = decodeCloudPayload(await getRes.text());
@@ -12787,7 +12869,7 @@
         saveAppData();
         const encoded = encodeCloudPayload(cloudObj);
         if (encoded) {
-          await fetch(`${CLOUD_KV_BASE}/UpdateValue/${CLOUD_KV_APP_KEY}/${wkKey}/${encoded}`, { method: 'POST' });
+          await fetchWithTimeout(`${CLOUD_KV_BASE}/UpdateValue/${CLOUD_KV_APP_KEY}/${wkKey}/${encoded}`, { method: 'POST' }, 4000);
         }
         renderProfileModal(false);
         showToast('gentle', '👏', 'Alkış Gönderildi!', `${targetRawName} adlı arkadaşına tebrik alkışı gönderdin!`);
