@@ -4979,6 +4979,8 @@
     let lastSvgPt = null;
     let cellGap = 48;
     let pad = 10;
+    let renderedCellGap = 48;
+    let renderedPad = 10;
 
     let hintsUsed = 0;
     let hintStageByLetter = {};
@@ -6576,7 +6578,7 @@
     function totalUsableCells() {
       return size * size - obstacles.length;
     }
-    function nodeXY(r, c) { return { x: pad + c * cellGap, y: pad + r * cellGap }; }
+    function nodeXY(r, c) { return { x: renderedPad + c * renderedCellGap, y: renderedPad + r * renderedCellGap }; }
     function levelCfg() { return getActiveGradeObj(gradeIdx).levels[levelIdx]; }
     
     function rebuildPaths() {
@@ -7245,7 +7247,9 @@
     }
 
     function render() {
-      const W = pad * 2 + (size - 1) * cellGap;
+      renderedCellGap = cellGap;
+      renderedPad = pad;
+      const W = renderedPad * 2 + (size - 1) * renderedCellGap;
       boardSvg.setAttribute('width', W);
       boardSvg.setAttribute('height', W);
       boardSvg.setAttribute('viewBox', `0 0 ${W} ${W}`);
@@ -10327,7 +10331,10 @@
       mascotBubble.innerHTML = htmlMsg || generateSocraticQuestion();
       if (mascotBar && makeVisible) {
         mascotBar.classList.add('show');
-        if (typeof resizeBoard === 'function') resizeBoard();
+        if (typeof resizeBoard === 'function') {
+          resizeBoard();
+          if (typeof render === 'function') render();
+        }
       }
     }
 
