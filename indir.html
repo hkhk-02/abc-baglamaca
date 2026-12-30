@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABC Bağlamaca - MiniBilge | Google Play'den Ücretsiz İndir</title>
+  <meta property="og:title" content="ABC Bağlamaca - MiniBilge | Google Play'den Ücretsiz İndir">
+  <meta property="og:description" content="%100 Reklamsız ve İnternetsiz Yerli Zekâ Oyunu — 1–4. Sınıf Matematik, İngilizce, Türkçe, Ahşap Yapboz ve A4 PDF!">
+  <meta property="og:image" content="https://hkhk-02.github.io/abc-baglamaca/icon-512.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, #162276 0%, #0b488a 100%);
+      color: #fff;
+      text-align: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 28px;
+      padding: 32px 24px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(10px);
+    }
+    .icon {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 1.55rem; font-weight: 900; margin-bottom: 6px; }
+    .sub { font-size: 0.98rem; color: #ffe478; font-weight: 700; margin-bottom: 18px; }
+    .pill {
+      display: inline-block;
+      background: rgba(128, 235, 190, 0.95);
+      color: #0e2224;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+    }
+    .btn-play {
+      display: block;
+      width: 100%;
+      text-decoration: none;
+      background: #ffc107;
+      color: #14192d;
+      font-weight: 900;
+      font-size: 1.08rem;
+      padding: 16px 20px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      border: 2px solid #fff;
+      margin-bottom: 12px;
+    }
+    .btn-web {
+      display: block;
+      width: 100%;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+    }
+    .note {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="icon" src="./icon-512.png" alt="ABC Bağlamaca - MiniBilge">
+    <h1>ABC Bağlamaca - MiniBilge</h1>
+    <div class="sub">Ekran Süresini Zekâ Gelişimine Dönüştürün!</div>
+    <div class="pill">%100 REKLAMSIZ • İNTERNETSİZ • ÜCRETSİZ</div>
+
+    <a id="playBtn" class="btn-play" href="https://play.google.com/store/apps/details?id=com.minibilge.abcbaglamaca">
+      ▶ Google Play'den Ücretsiz İndir
+    </a>
+    <a class="btn-web" href="https://hkhk-02.github.io/abc-baglamaca/">
+      🌐 Tarayıcıda Hemen Dene
+    </a>
+
+    <p class="note">
+      Google Play otomatik açılmazsa yukarıdaki sarı butona dokunun veya Google Play'de <strong>"ABC Bağlamaca MiniBilge"</strong> aratın.
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      var webUrl = "https://play.google.com/store/apps/details?id=com.minibilge.abcbaglamaca";
+      var intentUrl = "intent://details?id=com.minibilge.abcbaglamaca#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=" + encodeURIComponent(webUrl) + ";end";
+      var isAndroid = /Android/i.test(navigator.userAgent || "");
+      var btn = document.getElementById("playBtn");
+      if (isAndroid) {
+        if (btn) btn.setAttribute("href", intentUrl);
+        setTimeout(function () {
+          try { window.location.href = intentUrl; } catch (_) {}
+        }, 350);
+      }
+    })();
+  </script>
+</body>
+</html>
